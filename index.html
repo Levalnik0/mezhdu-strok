@@ -106,17 +106,18 @@
     .hero p { font-size: 1.15rem; color: var(--muted); margin-bottom: 32px; max-width: 520px; }
     .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
     .hero-art {
-      font-size: 9rem;
-      text-align: center;
       background: var(--ivory);
       border-radius: 50%;
       aspect-ratio: 1;
-      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
       box-shadow: var(--shadow);
     }
+    .hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* === О клубе === */
-    .about-text { max-width: 760px; margin: 0 auto 48px; text-align: center; font-size: 1.1rem; }
+    .about-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 48px; }
+    .about-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); display: block; }
+    .about-text { font-size: 1.1rem; }
     .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
     .feature {
       background: #fff;
@@ -133,6 +134,7 @@
 
     /* === Встречи === */
     .meetings { background: var(--ivory); }
+    .meetings-photo { width: 100%; height: 280px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); display: block; margin-bottom: 32px; }
     .meeting-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     .meeting {
       background: var(--paper);
@@ -147,6 +149,14 @@
     .meeting p { font-family: system-ui, sans-serif; color: var(--muted); font-size: .95rem; }
 
     /* === Книжная полка === */
+    .books-head {
+      background: linear-gradient(rgba(35, 28, 22, .68), rgba(35, 28, 22, .68)), url("images/bookshelf.jpg") center / cover;
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      margin-bottom: 40px;
+      color: #fff;
+    }
+    .books-head .section-subtitle { color: var(--ivory); margin-bottom: 0; }
     .books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
     .book {
       background: #fff;
@@ -230,7 +240,10 @@
 
       .hero { padding: 60px 0; }
       .hero-inner, .contacts-inner { grid-template-columns: 1fr; }
-      .hero-art { display: none; }
+      .hero-art { max-width: 260px; width: 100%; margin: 0 auto; }
+      .about-intro { grid-template-columns: 1fr; gap: 24px; }
+      .meetings-photo { height: 180px; }
+      .books-head { padding: 40px 16px; }
       .hero h1 { font-size: 2.2rem; }
       .features, .meeting-list, .review-list, .books { grid-template-columns: 1fr; }
       section { padding: 56px 0; }
@@ -268,7 +281,7 @@
             <a href="#books" class="btn btn-outline">Что читаем</a>
           </div>
         </div>
-        <div class="hero-art">📚</div>
+        <div class="hero-art"><img src="images/hero.jpg" alt="Раскрытая книга, чашка кофе и ландыши на деревянном подносе"></div>
       </div>
     </section>
 
@@ -277,7 +290,10 @@
       <div class="container">
         <h2 class="section-title">О клубе</h2>
         <p class="section-subtitle">Нам три года, и за это время мы прочитали больше 70 книг</p>
-        <p class="about-text">Клуб начался с четырёх друзей, которые не могли наговориться о прочитанном. Сегодня на встречи приходят 15–20 человек: студенты, программисты, учителя и все, кто любит хорошие истории. Мы выбираем книгу голосованием, читаем две недели и собираемся, чтобы обсудить её в спокойной атмосфере.</p>
+        <div class="about-intro">
+          <img class="about-photo" src="images/club.jpg" alt="Участники клуба держат раскрытые книги за общим столом" loading="lazy">
+          <p class="about-text">Клуб начался с четырёх друзей, которые не могли наговориться о прочитанном. Сегодня на встречи приходят 15–20 человек: студенты, программисты, учителя и все, кто любит хорошие истории. Мы выбираем книгу голосованием, читаем две недели и собираемся, чтобы обсудить её в спокойной атмосфере.</p>
+        </div>
         <div class="features">
           <div class="feature">
             <div class="feature-icon">☕</div>
@@ -308,6 +324,7 @@
       <div class="container">
         <h2 class="section-title">Ближайшие встречи</h2>
         <p class="section-subtitle">Выберите встречу и запишитесь через форму внизу страницы</p>
+        <img class="meetings-photo" src="images/meetings.jpg" alt="Две девушки читают книги и делают заметки за деревянным столом" loading="lazy">
         <div class="meeting-list">
           <div class="meeting">
             <div class="meeting-date">19 декабря, 19:00</div>
@@ -331,8 +348,10 @@
     <!-- Книжная полка -->
     <section id="books">
       <div class="container">
-        <h2 class="section-title">Книжная полка</h2>
-        <p class="section-subtitle">Что мы уже обсудили и что ждёт нас впереди</p>
+        <div class="books-head">
+          <h2 class="section-title">Книжная полка</h2>
+          <p class="section-subtitle">Что мы уже обсудили и что ждёт нас впереди</p>
+        </div>
         <div class="books">
           <div class="book">
             <div class="book-cover c1">🌿</div>
