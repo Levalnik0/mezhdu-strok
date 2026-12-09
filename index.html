@@ -219,6 +219,10 @@
       font-size: 1rem; font-family: system-ui, sans-serif; background: var(--paper);
     }
     input:focus, select:focus { outline: 2px solid var(--green); border-color: transparent; }
+    input.invalid { border-color: var(--bordo); background: #fbefef; }
+    .form-message { font-family: system-ui, sans-serif; font-size: .95rem; min-height: 1.4em; }
+    .form-message.error { color: var(--bordo); }
+    .form-message.success { color: var(--green); font-weight: 600; }
 
     /* === Footer === */
     footer { background: var(--text); color: #e9dfcf; padding: 32px 0; font-family: system-ui, sans-serif; }
@@ -447,16 +451,17 @@
             <a href="#">Telegram</a>
           </div>
         </div>
-        <form>
+        <form id="signup-form" novalidate>
           <h3>Записаться на встречу</h3>
-          <input type="text" placeholder="Ваше имя" required>
-          <input type="text" placeholder="E-mail или телефон" required>
-          <select>
+          <input type="text" name="name" placeholder="Ваше имя" aria-label="Ваше имя" required>
+          <input type="email" name="email" placeholder="E-mail" aria-label="E-mail" required>
+          <select name="meeting" aria-label="Встреча">
             <option>19 декабря — «Мастер и Маргарита»</option>
             <option>9 января — «Цветы для Элджернона»</option>
             <option>23 января — «451° по Фаренгейту»</option>
           </select>
           <button type="submit" class="btn btn-primary">Записаться</button>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -476,6 +481,26 @@
       link.addEventListener('click', function () {
         document.getElementById('menu-toggle').checked = false;
       });
+    });
+
+    // Проверка формы записи и сообщение без перезагрузки страницы
+    var form = document.getElementById('signup-form');
+    var message = document.getElementById('form-message');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = form.elements.name;
+      var email = form.elements.email;
+      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+      name.classList.toggle('invalid', name.value.trim() === '');
+      email.classList.toggle('invalid', !emailOk);
+      if (name.value.trim() === '' || !emailOk) {
+        message.className = 'form-message error';
+        message.textContent = name.value.trim() === '' ? 'Пожалуйста, укажите имя.' : 'Пожалуйста, укажите корректный e-mail.';
+        return;
+      }
+      message.className = 'form-message success';
+      message.textContent = 'Спасибо! Мы напишем вам на почту за день до встречи';
+      form.reset();
     });
   </script>
 
