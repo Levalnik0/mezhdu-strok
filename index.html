@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Между строк — книжный клуб</title>
+  <style>
+    /* === Базовые стили и переменные === */
+    :root {
+      --paper: #fbf6ec;
+      --ivory: #f3ead8;
+      --green: #2f5d50;
+      --green-dark: #234840;
+      --bordo: #8c2f39;
+      --text: #3b2a20;
+      --muted: #7a6a5c;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(59, 42, 32, 0.10);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { width: min(1140px, 92%); margin: 0 auto; }
+
+    section { padding: 80px 0; }
+
+    .section-title {
+      font-size: 2.2rem;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 48px;
+      font-family: system-ui, sans-serif;
+    }
+
+    /* === Кнопки === */
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 40px;
+      font-family: system-ui, sans-serif;
+      font-weight: 600;
+      transition: transform .2s, box-shadow .2s, background .2s;
+      cursor: pointer;
+      border: 2px solid var(--green);
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .btn-outline { color: var(--green); }
+    .btn-outline:hover { background: var(--green); color: #fff; }
+
+    /* === Header / навигация === */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 246, 236, 0.95);
+      border-bottom: 1px solid var(--ivory);
+      backdrop-filter: blur(6px);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; color: var(--green); }
+    .logo span { color: var(--bordo); }
+    .nav-links { display: flex; gap: 28px; list-style: none; font-family: system-ui, sans-serif; }
+    .nav-links a { position: relative; padding: 4px 0; }
+    .nav-links a::after {
+      content: ""; position: absolute; left: 0; bottom: 0;
+      width: 0; height: 2px; background: var(--bordo); transition: width .25s;
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* бургер на чекбоксе — без JavaScript */
+    #menu-toggle { display: none; }
+    .burger { display: none; font-size: 1.8rem; cursor: pointer; }
+
+    /* === Hero === */
+    .hero {
+      padding: 110px 0 100px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(140, 47, 57, .10), transparent 40%),
+        radial-gradient(circle at 10% 80%, rgba(47, 93, 80, .12), transparent 45%),
+        var(--paper);
+    }
+    .hero-inner { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+    .hero h1 { font-size: 3.2rem; line-height: 1.15; margin-bottom: 20px; }
+    .hero h1 em { color: var(--bordo); }
+    .hero p { font-size: 1.15rem; color: var(--muted); margin-bottom: 32px; max-width: 520px; }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-art {
+      font-size: 9rem;
+      text-align: center;
+      background: var(--ivory);
+      border-radius: 50%;
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    /* === О клубе === */
+    .about-text { max-width: 760px; margin: 0 auto 48px; text-align: center; font-size: 1.1rem; }
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .feature {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform .25s;
+    }
+    .feature:hover { transform: translateY(-6px); }
+    .feature-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .feature h3 { margin-bottom: 8px; color: var(--green); }
+    .feature p { font-family: system-ui, sans-serif; font-size: .95rem; color: var(--muted); }
+
+    /* === Встречи === */
+    .meetings { background: var(--ivory); }
+    .meeting-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .meeting {
+      background: var(--paper);
+      border-radius: var(--radius);
+      padding: 28px;
+      border-left: 5px solid var(--bordo);
+      transition: box-shadow .25s;
+    }
+    .meeting:hover { box-shadow: var(--shadow); }
+    .meeting-date { font-family: system-ui, sans-serif; font-weight: 700; color: var(--bordo); margin-bottom: 8px; }
+    .meeting h3 { margin-bottom: 6px; }
+    .meeting p { font-family: system-ui, sans-serif; color: var(--muted); font-size: .95rem; }
+
+    /* === Книжная полка === */
+    .books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .book {
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .25s;
+    }
+    .book:hover { transform: translateY(-6px) rotate(-.5deg); }
+    .book-cover {
+      height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+    }
+    .c1 { background: #2f5d50; } .c2 { background: #8c2f39; } .c3 { background: #c9a66b; }
+    .c4 { background: #4a5a7a; } .c5 { background: #6b4f3a; } .c6 { background: #9aa58a; }
+    .book-body { padding: 20px; }
+    .book-body h3 { font-size: 1.15rem; }
+    .book-author { color: var(--bordo); font-family: system-ui, sans-serif; font-size: .9rem; margin-bottom: 8px; }
+    .book-body p { font-family: system-ui, sans-serif; font-size: .92rem; color: var(--muted); }
+
+    /* === Отзывы === */
+    .reviews { background: var(--green); color: #fff; }
+    .reviews .section-subtitle { color: #cfe0d9; }
+    .review-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .review {
+      background: rgba(255, 255, 255, .08);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .review p { font-style: italic; margin-bottom: 16px; }
+    .review-author { font-family: system-ui, sans-serif; font-weight: 600; color: #f3d9a4; }
+
+    /* === Контакты и форма === */
+    .contacts-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .contacts-inner > * { min-width: 0; }
+    .contact-item { margin-bottom: 18px; font-family: system-ui, sans-serif; }
+    .contact-item strong { display: block; color: var(--green); }
+    .socials { display: flex; gap: 12px; margin-top: 20px; }
+    .socials a {
+      padding: 8px 16px; border-radius: 20px; background: var(--ivory);
+      font-family: system-ui, sans-serif; font-size: .9rem; transition: background .2s;
+    }
+    .socials a:hover { background: #e6d8bd; }
+    form {
+      background: #fff; padding: 32px; border-radius: var(--radius); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    form h3 { color: var(--green); }
+    input, select {
+      width: 100%; max-width: 100%;
+      padding: 12px 14px; border: 1px solid #ddd0b8; border-radius: 10px;
+      font-size: 1rem; font-family: system-ui, sans-serif; background: var(--paper);
+    }
+    input:focus, select:focus { outline: 2px solid var(--green); border-color: transparent; }
+
+    /* === Footer === */
+    footer { background: var(--text); color: #e9dfcf; padding: 32px 0; font-family: system-ui, sans-serif; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-inner a:hover { color: #fff; }
+
+    /* === Адаптивность: планшет === */
+    @media (max-width: 992px) {
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .meeting-list, .review-list { grid-template-columns: 1fr 1fr; }
+      .books { grid-template-columns: repeat(2, 1fr); }
+      .hero h1 { font-size: 2.6rem; }
+    }
+
+    /* === Адаптивность: смартфон === */
+    @media (max-width: 768px) {
+      .burger { display: block; }
+      .nav-links {
+        display: none;
+        position: absolute; top: 70px; left: 0; right: 0;
+        flex-direction: column; gap: 0;
+        background: var(--paper); border-bottom: 1px solid var(--ivory);
+      }
+      .nav-links li a { display: block; padding: 14px 4%; }
+      #menu-toggle:checked ~ .nav-links { display: flex; }
+
+      .hero { padding: 60px 0; }
+      .hero-inner, .contacts-inner { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .hero h1 { font-size: 2.2rem; }
+      .features, .meeting-list, .review-list, .books { grid-template-columns: 1fr; }
+      section { padding: 56px 0; }
+      .section-title { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo">Между <span>строк</span></a>
+      <input type="checkbox" id="menu-toggle">
+      <label for="menu-toggle" class="burger" aria-label="Открыть меню">☰</label>
+      <ul class="nav-links">
+        <li><a href="#about">О клубе</a></li>
+        <li><a href="#meetings">Встречи</a></li>
+        <li><a href="#books">Книги</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <h1>Читаем вместе — <em>понимаем глубже</em></h1>
+          <p>Книжный клуб «Между строк» — уютные встречи раз в две недели, где за чашкой кофе обсуждают книги, спорят о героях и находят друзей.</p>
+          <div class="hero-buttons">
+            <a href="#contacts" class="btn btn-primary">Записаться на встречу</a>
+            <a href="#books" class="btn btn-outline">Что читаем</a>
+          </div>
+        </div>
+        <div class="hero-art">📚</div>
+      </div>
+    </section>
+
+    <!-- О клубе -->
+    <section id="about">
+      <div class="container">
+        <h2 class="section-title">О клубе</h2>
+        <p class="section-subtitle">Нам три года, и за это время мы прочитали больше 70 книг</p>
+        <p class="about-text">Клуб начался с четырёх друзей, которые не могли наговориться о прочитанном. Сегодня на встречи приходят 15–20 человек: студенты, программисты, учителя и все, кто любит хорошие истории. Мы выбираем книгу голосованием, читаем две недели и собираемся, чтобы обсудить её в спокойной атмосфере.</p>
+        <div class="features">
+          <div class="feature">
+            <div class="feature-icon">☕</div>
+            <h3>Уютно</h3>
+            <p>Встречаемся в тихой кофейне, где можно говорить без спешки</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">🗳️</div>
+            <h3>Демократично</h3>
+            <p>Каждый может предложить книгу, выбираем голосованием</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">🤝</div>
+            <h3>Дружелюбно</h3>
+            <p>Новичкам рады всегда, дочитать до конца не обязательно</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">🎁</div>
+            <h3>Бесплатно</h3>
+            <p>Участие свободное, платите только за свой кофе</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Встречи -->
+    <section id="meetings" class="meetings">
+      <div class="container">
+        <h2 class="section-title">Ближайшие встречи</h2>
+        <p class="section-subtitle">Выберите встречу и запишитесь через форму внизу страницы</p>
+        <div class="meeting-list">
+          <div class="meeting">
+            <div class="meeting-date">19 декабря, 19:00</div>
+            <h3>«Мастер и Маргарита»</h3>
+            <p>М. Булгаков. Обсуждаем, кто на самом деле главный герой романа.</p>
+          </div>
+          <div class="meeting">
+            <div class="meeting-date">9 января, 19:00</div>
+            <h3>«Цветы для Элджернона»</h3>
+            <p>Д. Киз. Говорим об интеллекте, счастье и одиночестве.</p>
+          </div>
+          <div class="meeting">
+            <div class="meeting-date">23 января, 19:00</div>
+            <h3>«451° по Фаренгейту»</h3>
+            <p>Р. Брэдбери. Антиутопия о мире без книг — актуальна ли она сегодня?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Книжная полка -->
+    <section id="books">
+      <div class="container">
+        <h2 class="section-title">Книжная полка</h2>
+        <p class="section-subtitle">Что мы уже обсудили и что ждёт нас впереди</p>
+        <div class="books">
+          <div class="book">
+            <div class="book-cover c1">🌿</div>
+            <div class="book-body">
+              <h3>Мастер и Маргарита</h3>
+              <div class="book-author">Михаил Булгаков</div>
+              <p>Мистика, любовь и сатира в Москве 1930-х годов.</p>
+            </div>
+          </div>
+          <div class="book">
+            <div class="book-cover c2">🐭</div>
+            <div class="book-body">
+              <h3>Цветы для Элджернона</h3>
+              <div class="book-author">Дэниел Киз</div>
+              <p>История эксперимента, который изменил жизнь Чарли Гордона.</p>
+            </div>
+          </div>
+          <div class="book">
+            <div class="book-cover c3">🔥</div>
+            <div class="book-body">
+              <h3>451° по Фаренгейту</h3>
+              <div class="book-author">Рэй Брэдбери</div>
+              <p>Пожарные, которые сжигают книги, и человек, который начал сомневаться.</p>
+            </div>
+          </div>
+          <div class="book">
+            <div class="book-cover c4">🌊</div>
+            <div class="book-body">
+              <h3>Старик и море</h3>
+              <div class="book-author">Эрнест Хемингуэй</div>
+              <p>Короткая повесть о борьбе, упорстве и достоинстве.</p>
+            </div>
+          </div>
+          <div class="book">
+            <div class="book-cover c5">🎩</div>
+            <div class="book-body">
+              <h3>Портрет Дориана Грея</h3>
+              <div class="book-author">Оскар Уайльд</div>
+              <p>Красота, вечная молодость и цена, которую за них платят.</p>
+            </div>
+          </div>
+          <div class="book">
+            <div class="book-cover c6">🦊</div>
+            <div class="book-body">
+              <h3>Маленький принц</h3>
+              <div class="book-author">Антуан де Сент-Экзюпери</div>
+              <p>Сказка для взрослых о дружбе, ответственности и главном.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section id="reviews" class="reviews">
+      <div class="container">
+        <h2 class="section-title">Отзывы участников</h2>
+        <p class="section-subtitle">Что говорят те, кто уже читает с нами</p>
+        <div class="review-list">
+          <div class="review">
+            <p>«Пришла один раз ради интереса и осталась на полгода. Здесь я снова начала читать каждый день.»</p>
+            <div class="review-author">Анна, студентка</div>
+          </div>
+          <div class="review">
+            <p>«Самое ценное — услышать, как одну и ту же книгу видят совершенно разные люди.»</p>
+            <div class="review-author">Дмитрий, программист</div>
+          </div>
+          <div class="review">
+            <p>«Уютная атмосфера и никакого давления. Можно просто прийти и послушать.»</p>
+            <div class="review-author">Мария, дизайнер</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контакты и запись -->
+    <section id="contacts">
+      <div class="container contacts-inner">
+        <div>
+          <h2 class="section-title" style="text-align:left">Контакты</h2>
+          <div class="contact-item"><strong>Где встречаемся</strong>Санкт-Петербург, кофейня у метро «Технологический институт»</div>
+          <div class="contact-item"><strong>Когда</strong>Каждый второй четверг, 19:00–21:00</div>
+          <div class="contact-item"><strong>Почта</strong>club@mezhdu-strok.ru</div>
+          <div class="socials">
+            <a href="#">ВКонтакте</a>
+            <a href="#">Telegram</a>
+          </div>
+        </div>
+        <form>
+          <h3>Записаться на встречу</h3>
+          <input type="text" placeholder="Ваше имя" required>
+          <input type="text" placeholder="E-mail или телефон" required>
+          <select>
+            <option>19 декабря — «Мастер и Маргарита»</option>
+            <option>9 января — «Цветы для Элджернона»</option>
+            <option>23 января — «451° по Фаренгейту»</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Записаться</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Книжный клуб «Между строк»</div>
+      <div><a href="#top">Наверх ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // Закрываем мобильное меню после выбора пункта навигации
+    document.querySelectorAll('.nav-links a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        document.getElementById('menu-toggle').checked = false;
+      });
+    });
+  </script>
+
+</body>
+</html>
