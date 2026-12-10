@@ -97,6 +97,7 @@ header {
 .hero h1 { font-size: 3.2rem; line-height: 1.15; margin-bottom: 20px; }
 .hero h1 em { color: var(--bordo); }
 .hero p { font-size: 1.15rem; color: var(--muted); margin-bottom: 32px; max-width: 520px; }
+.hero .hero-kicker { display: inline-block; font-size: 0.9rem; font-weight: 600; color: var(--green); background: rgba(47, 93, 80, .1); padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; }
 .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
 .hero-art {
   background: var(--ivory);
