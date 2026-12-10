@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install linters
         run: npm install --no-save html-validate@11 stylelint@17 stylelint-config-recommended@18
