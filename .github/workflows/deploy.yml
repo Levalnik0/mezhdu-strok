@@ -3,6 +3,9 @@ name: Deploy static site
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,7 +13,31 @@ permissions:
   id-token: write
 
 jobs:
+  # Проверка HTML и CSS: если найдены ошибки, сайт не публикуется
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install linters
+        run: npm install --no-save html-validate@11 stylelint@17 stylelint-config-recommended@18
+
+      - name: Check HTML (html-validate)
+        run: npx html-validate index.html
+
+      - name: Check CSS (stylelint)
+        run: npx stylelint style.css
+
+  # Публикация на GitHub Pages: только после успешной проверки и только для main
   deploy:
+    needs: lint
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
